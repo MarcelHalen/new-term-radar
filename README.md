@@ -490,3 +490,33 @@ The diagram is drawn by `docs/make_diagram.py` (needs `rsvg-convert` and `ffmpeg
 MIT. Extracted from the radar that runs daily behind [agentskillshub.top](https://agentskillshub.top).
 
 <!-- mcp-name: io.github.zhuyansen/new-term-radar -->
+
+
+## Scheduled Jobs
+
+new-term-radar uses Spring `@Scheduled` for background tasks.
+
+### Built-in jobs
+| Job | Schedule | Purpose |
+|-----|----------|---------|
+| `cleanupExpiredTokens` | Every hour | Delete JWTs past TTL |
+| `archiveOldAuditLogs` | Daily 02:00 | Move audit logs to cold storage |
+| `sendWeeklyDigest` | Mon 09:00 | Email weekly activity summary |
+| `refreshFeatureFlags` | Every 5 min | Pull latest flag config |
+
+### Write a custom job
+```java
+@Component
+public class CustomJob {
+
+    @Scheduled(cron = "0 */15 * * * *")  // every 15 minutes
+    public void refreshCache() {
+        log.info("Cache refresh started");
+        // ...
+        log.info("Cache refresh completed");
+    }
+}
+```
+
+### HA mode
+On multi-instance deployments, use ShedLock or Quartz to prevent double-execution.
